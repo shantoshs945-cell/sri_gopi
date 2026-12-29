@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — Sri Gopi Taxi Travels</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+
+  <!-- ===================== LOGIN SCREEN ===================== -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="login-brand">
+        <svg width="68" height="44" viewBox="0 0 110 68" fill="none" style="margin:0 auto 4px;display:block">
+          <path d="M8 46C22 25 56 14 96 22C74 19 42 26 16 48Z" fill="#0B2D6B"/>
+          <path d="M14 52C36 42 68 38 102 44C74 44 42 49 18 58Z" fill="#F7C61D"/>
+          <path d="M24 36L38 22H68L82 35L94 38V45H16V39L24 36Z" fill="#0B2D6B"/>
+          <path d="M32 35L41 26H64L74 35H32Z" fill="#E2ECF8"/>
+          <circle cx="34" cy="46" r="6.5" fill="#14223D" stroke="#F7C61D" stroke-width="2.2"/>
+          <circle cx="77" cy="46" r="6.5" fill="#14223D" stroke="#F7C61D" stroke-width="2.2"/>
+        </svg>
+        <h1>Sri Gopi</h1>
+        <p>Taxi Travels — Admin Dispatch Portal</p>
+      </div>
+
+      <div id="staticHostNotice" style="display:none;background:#fff8e1;border:1px solid #f7c61d;color:#5c4500;padding:10px 12px;border-radius:8px;font-size:0.82rem;line-height:1.45;margin-bottom:14px">
+        <strong>Static Hosting Detected (e.g., GitHub Pages)</strong><br/>
+        The Admin Dispatch Dashboard requires the Python + SQLite backend (<code>python server.py</code>). It cannot authenticate or manage live bookings on static hosting.
+      </div>
+      <form id="loginForm">
+        <div class="form-field">
+          <label for="loginUser">Username</label>
+          <input id="loginUser" required autocomplete="username" placeholder="Enter admin username" value="admin" />
+        </div>
+        <div class="form-field">
+          <label for="loginPass">Password</label>
+          <input id="loginPass" type="password" required autocomplete="current-password" placeholder="Enter password" />
+        </div>
+        <div class="error-msg" id="loginErr"></div>
+        <button type="submit" class="btn-primary" style="width:100%;height:42px">Sign In to Dashboard</button>
+      </form>
+
+      <div class="demo-hint">
+        Default Credentials: <strong>admin</strong> / <strong>Gopi@2026</strong><br/>
+        <small>(Change password anytime under Settings tab)</small>
+      </div>
+      <div style="text-align:center;margin-top:14px">
+        <a href="index.html" style="font-size:0.82rem;color:var(--navy);font-weight:700">← Back to Public Website</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== DASHBOARD APP SHELL ===================== -->
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <svg width="46" height="30" viewBox="0 0 110 68" fill="none">
+          <path d="M14 52C36 42 68 38 102 44C74 44 42 49 18 58Z" fill="#F7C61D"/>
+          <path d="M24 36L38 22H68L82 35L94 38V45H16V39L24 36Z" fill="#FFFFFF"/>
+          <circle cx="34" cy="46" r="6.5" fill="#14223D" stroke="#F7C61D" stroke-width="2.2"/>
+          <circle cx="77" cy="46" r="6.5" fill="#14223D" stroke="#F7C61D" stroke-width="2.2"/>
+        </svg>
+        <div>
+          <strong>Sri Gopi Taxi Travels</strong>
+          <span>Andhra Pradesh Dispatch &amp; Fleet Admin</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <a href="index.html" target="_blank" class="btn-primary btn-gold btn-sm">↗ View Live Website</a>
+        <button type="button" class="btn-primary btn-sm" id="refreshAllBtn">↻ Refresh</button>
+        <button type="button" class="btn-primary btn-red btn-sm" id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <nav class="tabs-bar">
+      <button type="button" class="tab-btn active" data-tab="bookings">📋 Bookings</button>
+      <button type="button" class="tab-btn" data-tab="owners">🚗 Attached Car Owners</button>
+      <button type="button" class="tab-btn" data-tab="drivers">👨‍✈️ Drivers Roster</button>
+      <button type="button" class="tab-btn" data-tab="fleet">₹ Fleet &amp; Tariff Rates</button>
+      <button type="button" class="tab-btn" data-tab="reviews">⭐ Reviews</button>
+      <button type="button" class="tab-btn" data-tab="settings">⚙ Settings</button>
+    </nav>
+
+    <main class="main-content">
+      <!-- KPI Row -->
+      <section class="kpi-grid" id="kpiGrid">
+        <div class="kpi-card"><small>Total Bookings</small><strong id="kpiTotal">0</strong></div>
+        <div class="kpi-card c-new"><small>New</small><strong id="kpiNew">0</strong></div>
+        <div class="kpi-card c-pending"><small>Pending</small><strong id="kpiPending">0</strong></div>
+        <div class="kpi-card c-confirmed"><small>Confirmed</small><strong id="kpiConfirmed">0</strong></div>
+        <div class="kpi-card c-completed"><small>Completed</small><strong id="kpiCompleted">0</strong></div>
+        <div class="kpi-card c-cancelled"><small>Cancelled</small><strong id="kpiCancelled">0</strong></div>
+        <div class="kpi-card c-gold"><small>Today Pickups</small><strong id="kpiToday">0</strong></div>
+        <div class="kpi-card c-gold"><small>Est. Revenue</small><strong id="kpiRev">₹0</strong></div>
+      </section>
+
+      <!-- TAB: BOOKINGS -->
+      <section class="tab-panel active" id="tab-bookings">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2>Manage Taxi Bookings</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn-primary btn-gold btn-sm" id="addBookingBtn">+ Manual Booking</button>
+              <button type="button" class="btn-primary btn-green btn-sm" id="exportCsvBtn">⬇ Export CSV</button>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <div class="status-pills" id="statusFilterPills">
+              <button type="button" class="status-pill-btn active" data-status="All">All</button>
+              <button type="button" class="status-pill-btn" data-status="New">New</button>
+              <button type="button" class="status-pill-btn" data-status="Pending">Pending</button>
+              <button type="button" class="status-pill-btn" data-status="Confirmed">Confirmed</button>
+              <button type="button" class="status-pill-btn" data-status="Completed">Completed</button>
+              <button type="button" class="status-pill-btn" data-status="Cancelled">Cancelled</button>
+            </div>
+            <input class="filter-input" id="searchBookings" placeholder="Search ID, name, mobile, city..." style="min-width:220px;flex:1" />
+            <select class="filter-input" id="filterVehicle">
+              <option value="All">All Vehicles</option>
+              <option value="Sedan">Sedan</option>
+              <option value="SUV">SUV</option>
+              <option value="Innova">Innova</option>
+              <option value="Ertiga">Ertiga</option>
+              <option value="Tempo Traveller">Tempo Traveller</option>
+              <option value="Mini Bus">Mini Bus</option>
+            </select>
+            <input type="date" class="filter-input" id="filterDate" title="Filter by journey date" />
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Booking ID</th>
+                  <th>Customer</th>
+                  <th>Route &amp; Schedule</th>
+                  <th>Service / Vehicle</th>
+                  <th>Status</th>
+                  <th>Assigned Owner &amp; Driver</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bookingsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: ATTACHED CAR OWNERS -->
+      <section class="tab-panel" id="tab-owners">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2>Attached Car Owners</h2>
+            <button type="button" class="btn-primary btn-gold btn-sm" id="addOwnerBtn">+ Add Car Owner</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Owner Name</th>
+                  <th>Phone</th>
+                  <th>City</th>
+                  <th>Vehicle &amp; Reg No</th>
+                  <th>Category</th>
+                  <th>Comm %</th>
+                  <th>Trips</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ownersTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: DRIVERS -->
+      <section class="tab-panel" id="tab-drivers">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2>Drivers Roster</h2>
+            <button type="button" class="btn-primary btn-gold btn-sm" id="addDriverBtn">+ Add Driver</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Driver Name</th>
+                  <th>Phone</th>
+                  <th>License No</th>
+                  <th>City / Exp</th>
+                  <th>Attached Owner</th>
+                  <th>Trips</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="driversTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: FLEET & RATES -->
+      <section class="tab-panel" id="tab-fleet">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2>Vehicle Categories &amp; Live Tariff Rates</h2>
+            <small style="color:var(--muted)">Changes reflect immediately on the public booking website.</small>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Models</th>
+                  <th>Seats</th>
+                  <th>Rate / km (₹)</th>
+                  <th>Min km / Day</th>
+                  <th>Local 8hr (₹)</th>
+                  <th>Save</th>
+                </tr>
+              </thead>
+              <tbody id="fleetTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: REVIEWS -->
+      <section class="tab-panel" id="tab-reviews">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2>Customer Reviews Moderation</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>City</th>
+                  <th>Rating</th>
+                  <th>Comment</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="reviewsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: SETTINGS -->
+      <section class="tab-panel" id="tab-settings">
+        <div class="panel-card">
+          <div class="panel-header"><h2>Business Settings &amp; Admin Security</h2></div>
+          <div class="settings-grid">
+            <form class="settings-box" id="settingsForm">
+              <h3>Contact &amp; Dispatch Details</h3>
+              <div class="form-grid-2">
+                <div class="form-field"><label>Phone Display</label><input id="setPhoneDisplay" /></div>
+                <div class="form-field"><label>Phone Raw (tel:)</label><input id="setPhoneRaw" /></div>
+                <div class="form-field"><label>WhatsApp Number (91...)</label><input id="setWhatsapp" /></div>
+                <div class="form-field"><label>Email Address</label><input id="setEmail" type="email" /></div>
+                <div class="form-field span-2"><label>Address (English)</label><input id="setAddressEn" /></div>
+                <div class="form-field span-2"><label>Address (Telugu)</label><input id="setAddressTe" /></div>
+              </div>
+              <button type="submit" class="btn-primary btn-gold" style="margin-top:8px">Save Settings</button>
+            </form>
+
+            <form class="settings-box" id="passwordForm">
+              <h3>Change Admin Password</h3>
+              <div class="form-field"><label>Current Password</label><input id="pwCurrent" type="password" required /></div>
+              <div class="form-field"><label>New Password (min 6 chars)</label><input id="pwNew" type="password" minlength="6" required /></div>
+              <button type="submit" class="btn-primary">Update Password</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================== BOOKING EDIT / ASSIGN MODAL ===================== -->
+  <div class="modal-backdrop" id="bookingModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="bookingModalTitle">Manage Booking</h3>
+        <button type="button" class="modal-close" onclick="closeModal('bookingModal')">×</button>
+      </div>
+      <form id="bookingEditForm">
+        <div class="modal-body">
+          <input type="hidden" id="bmId" />
+          <div class="form-grid-2">
+            <div class="form-field"><label>Customer Name</label><input id="bmName" /></div>
+            <div class="form-field"><label>Mobile *</label><input id="bmMobile" required /></div>
+            <div class="form-field"><label>Pickup Location *</label><input id="bmPickup" required /></div>
+            <div class="form-field"><label>Drop Location *</label><input id="bmDrop" required /></div>
+            <div class="form-field"><label>Journey Date *</label><input type="date" id="bmDate" required /></div>
+            <div class="form-field"><label>Pickup Time *</label><input type="time" id="bmTime" required /></div>
+            <div class="form-field">
+              <label>Service Type</label>
+              <select id="bmService">
+                <option value="Local">Local</option>
+                <option value="Outstation">Outstation</option>
+                <option value="One Way">One Way</option>
+                <option value="Round Trip">Round Trip</option>
+                <option value="Airport">Airport</option>
+                <option value="Corporate">Corporate</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Vehicle Category</label>
+              <select id="bmVehicle">
+                <option value="Sedan">Sedan</option>
+                <option value="SUV">SUV</option>
+                <option value="Innova">Innova</option>
+                <option value="Ertiga">Ertiga</option>
+                <option value="Tempo Traveller">Tempo Traveller</option>
+                <option value="Mini Bus">Mini Bus</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Booking Status *</label>
+              <select id="bmStatus">
+                <option value="New">New</option>
+                <option value="Pending">Pending</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+            <div class="form-field"><label>Estimated / Final Fare (₹)</label><input type="number" id="bmFare" min="0" /></div>
+            <div class="form-field">
+              <label>Assign Attached Car Owner</label>
+              <select id="bmOwner"><option value="">— Unassigned —</option></select>
+            </div>
+            <div class="form-field">
+              <label>Assign Driver</label>
+              <select id="bmDriver"><option value="">— Unassigned —</option></select>
+            </div>
+            <div class="form-field"><label>Vehicle Reg Number</label><input id="bmRegNo" placeholder="e.g. AP 39 TK 4512" /></div>
+            <div class="form-field"><label>Passengers</label><input type="number" id="bmPassengers" min="1" max="40" value="4" /></div>
+            <div class="form-field span-2"><label>Admin / Dispatch Notes</label><textarea id="bmNotes" rows="2" placeholder="Advance paid, flight number, pickup landmark..."></textarea></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <a id="bmWaCustBtn" href="#" target="_blank" class="btn-primary btn-green btn-sm">💬 WA Customer</a>
+          <a id="bmWaDriverBtn" href="#" target="_blank" class="btn-primary btn-green btn-sm">💬 WA Driver</a>
+          <a id="bmMapsBtn" href="#" target="_blank" class="btn-primary btn-ghost btn-sm">🗺 Route Map</a>
+          <button type="button" class="btn-primary btn-ghost" onclick="closeModal('bookingModal')">Cancel</button>
+          <button type="submit" class="btn-primary btn-gold">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== OWNER MODAL ===================== -->
+  <div class="modal-backdrop" id="ownerModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="ownerModalTitle">Add Attached Car Owner</h3>
+        <button type="button" class="modal-close" onclick="closeModal('ownerModal')">×</button>
+      </div>
+      <form id="ownerForm">
+        <div class="modal-body">
+          <input type="hidden" id="owId" />
+          <div class="form-grid-2">
+            <div class="form-field"><label>Owner Name *</label><input id="owName" required /></div>
+            <div class="form-field"><label>Mobile *</label><input id="owPhone" required /></div>
+            <div class="form-field"><label>City *</label><input id="owCity" required value="Rajanagaram" /></div>
+            <div class="form-field"><label>Vehicle Model *</label><input id="owModel" required placeholder="Toyota Innova Crysta" /></div>
+            <div class="form-field"><label>Registration No *</label><input id="owReg" required placeholder="AP 39 TK 4512" /></div>
+            <div class="form-field">
+              <label>Category</label>
+              <select id="owCategory">
+                <option value="Sedan">Sedan</option>
+                <option value="SUV">SUV</option>
+                <option value="Innova">Innova</option>
+                <option value="Ertiga">Ertiga</option>
+                <option value="Tempo Traveller">Tempo Traveller</option>
+                <option value="Mini Bus">Mini Bus</option>
+              </select>
+            </div>
+            <div class="form-field"><label>Commission (%)</label><input type="number" step="0.5" id="owComm" value="10" /></div>
+            <div class="form-field">
+              <label>Status</label>
+              <select id="owStatus"><option value="Active">Active</option><option value="Inactive">Inactive</option></select>
+            </div>
+            <div class="form-field span-2"><label>Notes</label><input id="owNotes" /></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-primary btn-ghost" onclick="closeModal('ownerModal')">Cancel</button>
+          <button type="submit" class="btn-primary btn-gold">Save Car Owner</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== DRIVER MODAL ===================== -->
+  <div class="modal-backdrop" id="driverModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="driverModalTitle">Add Driver</h3>
+        <button type="button" class="modal-close" onclick="closeModal('driverModal')">×</button>
+      </div>
+      <form id="driverForm">
+        <div class="modal-body">
+          <input type="hidden" id="drId" />
+          <div class="form-grid-2">
+            <div class="form-field"><label>Driver Name *</label><input id="drName" required /></div>
+            <div class="form-field"><label>Phone *</label><input id="drPhone" required /></div>
+            <div class="form-field"><label>License No</label><input id="drLicense" placeholder="AP39-2018-0012345" /></div>
+            <div class="form-field"><label>City</label><input id="drCity" value="Rajanagaram" /></div>
+            <div class="form-field"><label>Experience (Years)</label><input type="number" id="drExp" min="0" value="5" /></div>
+            <div class="form-field">
+              <label>Attached Car Owner</label>
+              <select id="drOwner"><option value="">— Independent —</option></select>
+            </div>
+            <div class="form-field">
+              <label>Availability Status</label>
+              <select id="drStatus">
+                <option value="Available">Available</option>
+                <option value="On Trip">On Trip</option>
+                <option value="Off Duty">Off Duty</option>
+              </select>
+            </div>
+            <div class="form-field"><label>Notes</label><input id="drNotes" placeholder="Languages, badge info..." /></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-primary btn-ghost" onclick="closeModal('driverModal')">Cancel</button>
+          <button type="submit" class="btn-primary btn-gold">Save Driver</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>
